@@ -1,98 +1,174 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from "react";
+import { View, Text, TextInput, Image, StyleSheet, TouchableOpacity, Alert } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function Index() {
+  const [weight, setWeight] = useState("");
+  const [height, setHeight] = useState("");
+  const [bmi, setBmi] = useState<string | null>(null);
+  const [image, setImage] = useState<any>(null);
 
-export default function HomeScreen() {
+  const calculateBMI = () => {
+    const w = parseFloat(weight);
+    const hMeters = parseFloat(height) / 100;
+
+    if (!w || !hMeters || hMeters <= 0) {
+      Alert.alert("Erreur", "Veuillez saisir un poids et une taille valides.");
+      return;
+    }
+
+    const bmiValue = w / (hMeters * hMeters);
+    const rounded = Math.round((bmiValue + Number.EPSILON) * 100) / 100;
+    setBmi(rounded.toFixed(2));
+
+    if (bmiValue < 18.5) {
+      setImage(require("../../assets/images/underweight.png"));
+    } 
+    else if (bmiValue < 25) {
+      setImage(require("../../assets/images/normal.png"));
+    } 
+    else if (bmiValue < 30) {
+      setImage(require("../../assets/images/overweight.png"));
+    } 
+    else if (bmiValue < 35) {
+      setImage(require("../../assets/images/obesity.png"));
+    } 
+    else if (bmiValue < 40) {
+      setImage(require("../../assets/images/obesity.png"));
+    } 
+    else {
+      setImage(require("../../assets/images/extremely_obese.png"));
+    }
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <View style={styles.container}>
+      <View style={styles.statusBar} />
+      <Text style={styles.title}>IMC For II-Master BDCC 1</Text>
+      
+      {/* Image "Quel est votre IMC" - Ajoutez votre image ici */}
+        <Image 
+          source={require("../../assets/images/quel_est_votre_imc.png")} 
+          style={styles.topImage}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <View style={styles.inputContainer}>
+        <Text style={styles.label}>Poids</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Entrez votre poids"
+          placeholderTextColor="#999"
+          keyboardType="numeric"
+          onChangeText={setWeight}
+          value={weight}
+        />
+        <Text style={styles.unit}>Kg</Text>
+      </View>
+
+      <View style={styles.inputContainer}>
+        <Text style={styles.label}>Taille</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Entrez votre taille"
+          placeholderTextColor="#999"
+          keyboardType="numeric"
+          onChangeText={setHeight}
+          value={height}
+        />
+        <Text style={styles.unit}>Cm</Text>
+      </View>
+
+      <TouchableOpacity style={styles.btn} onPress={calculateBMI}>
+        <Text style={styles.btnText}>Calculer IMC</Text>
+      </TouchableOpacity>
+
+      {bmi && (
+        <View style={styles.resultBox}>
+          <Text style={styles.resultText}>Votre IMC est: {bmi}</Text>
+          {image && <Image source={image} style={styles.image} />}
+        </View>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: { 
+    flex: 1, 
+    backgroundColor: "#fff"
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  statusBar: {
+    height: 50,
+    backgroundColor: "#5e4b8b"
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  title: { 
+    fontSize: 20, 
+    fontWeight: "700",
+    color: "#000",
+    textAlign: "center",
+    marginTop: 15,
+    marginBottom: 15
   },
+  topImage: {
+    width: "60%",
+    height: 50,
+    resizeMode: "contain",
+    marginBottom: 20,
+    alignSelf: "center"
+  },
+  inputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 40,
+    marginBottom: 25
+  },
+  label: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#333",
+    width: 60
+  },
+  input: {
+    flex: 1,
+    borderBottomWidth: 2,
+    borderBottomColor: "#5e4b8b",
+    fontSize: 18,
+    paddingVertical: 5,
+    marginHorizontal: 15,
+    textAlign: "center"
+  },
+  unit: {
+    fontSize: 18,
+    fontWeight: "500",
+    color: "#333",
+    width: 40
+  },
+  btn: { 
+    backgroundColor: "#5e4b8b", 
+    padding: 15, 
+    borderRadius: 25,
+    marginHorizontal: 40,
+    marginTop: 20
+  },
+  btnText: { 
+    color: "#fff", 
+    textAlign: "center", 
+    fontSize: 18,
+    fontWeight: "600"
+  },
+  resultBox: { 
+    marginTop: 30, 
+    alignItems: "center" 
+  },
+  resultText: { 
+    fontSize: 20, 
+    fontWeight: "600",
+    color: "#333"
+  },
+  image: { 
+    width: 100, 
+    height: 200, 
+    marginTop: 20, 
+    resizeMode: "contain" 
+  }
 });
