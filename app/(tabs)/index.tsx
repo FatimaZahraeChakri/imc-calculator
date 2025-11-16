@@ -44,8 +44,7 @@ export default function Index() {
     <View style={styles.container}>
       <View style={styles.statusBar} />
       <Text style={styles.title}>IMC For II-Master BDCC 1</Text>
-      
-      {/* Image "Quel est votre IMC" - Ajoutez votre image ici */}
+            
         <Image 
           source={require("../../assets/images/quel_est_votre_imc.png")} 
           style={styles.topImage}
